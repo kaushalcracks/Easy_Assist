@@ -167,8 +167,10 @@ def dashboard():
         roll_no = request.form["roll_no"]
         user_score = request.form["user_score"]
         pdf_file = request.files["pdf_file"]
+        question_pdf = request.files["question_pdf"]
+        model_pdf = request.files["model_pdf"]
 
-        if not (name and class_section and roll_no and user_score and pdf_file):
+        if not (name and class_section and roll_no and user_score and pdf_file and question_pdf and model_pdf):
             flash("All fields are required!")
             return redirect(url_for("dashboard"))
 
@@ -176,19 +178,38 @@ def dashboard():
         save_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
         pdf_file.save(save_path)
 
+        question_path = os.path.join(app.config["UPLOAD_FOLDER"], "question_" + question_pdf.filename)
+        model_path = os.path.join(app.config["UPLOAD_FOLDER"], "model_" + model_pdf.filename)
+
+        question_pdf.save(question_path)
+        model_pdf.save(model_path)
+
+
         try:
-            images = convert_pdf_to_images(save_path)
+            # images = convert_pdf_to_images(save_path)
+            # question_images = convert_pdf_to_images(question_path)[:2]
+            # model_images = convert_pdf_to_images(model_path)[:3]
+
             
             # MODIFIED: Capture full feedback
-            full_feedback_list = []
-            for image in images:
-                feedback = evaluate_image(image, user_score)
-                full_feedback_list.append(feedback)
+            # full_feedback_list = []
+            # for image in images:
+            #     feedback = evaluate_image(image, user_score, question_images, model_images)
+            #     full_feedback_list.append(feedback)
 
-            final_feedback_text = "\n\n---\n\n".join(full_feedback_list)
+            # final_feedback_text = "\n\n---\n\n".join(full_feedback_list)
+
+            student_images = convert_pdf_to_images(save_path)
+            question_images = convert_pdf_to_images(question_path)
+            model_images = convert_pdf_to_images(model_path)
+
+            final_feedback_text = evaluate_entire_paper(student_images,question_images,model_images)
+
             
             # MODIFIED: Extract score for flash message, save full feedback
-            score_match = re.search(r"SCORE:\s*(\d+\.?\d*\s*/\s*\d+\.?\d*)", final_feedback_text, re.IGNORECASE)
+            # score_match = re.search(r"SCORE:\s*(\d+\.?\d*\s*/\s*\d+\.?\d*)", final_feedback_text, re.IGNORECASE)
+            score_match = re.search(r"FINAL SCORE:\s*(\d+)\s*/\s*(\d+)",final_feedback_text,re.IGNORECASE)
+
             display_score = score_match.group(1).strip() if score_match else "Not found"
             
             save_to_file(name, class_section, roll_no, display_score, final_feedback_text)
@@ -227,25 +248,87 @@ def convert_image_to_bytes(image):
         image.save(buffer, format="PNG")
         return buffer.getvalue()
 
-def evaluate_image(image, user_score):
+def evaluate_image(image, user_score, question_images, model_images):
     # MODIFIED: Use stable model and detailed prompt, return full text
     model = genai.GenerativeModel(model_name="gemini-2.5-flash")
     
     prompt = f"""
-    You are an AI teaching assistant evaluating a handwritten answer. The maximum score is {user_score}.
-    Please provide your evaluation in the following structure:
-    1.  **Score**: Start with the score in the format 'SCORE: X/{user_score}'.
-    2.  **Feedback**: Provide analysis of the student's mistakes and suggest areas for improvement in detail.
-    """
+You are an AI teaching assistant evaluating a handwritten student answer.
+
+You are given:
+- Question paper pages
+- Model answer pages
+- Student answer page
+
+MAXIMUM SCORE: {user_score}
+
+INSTRUCTIONS:
+- Understand the question from the question paper.
+- Compare the student answer ONLY against the model answer.
+- Award partial marks where appropriate.
+- Do NOT invent answers beyond the model answer.
+
+FORMAT:
+SCORE: X/{user_score}
+
+DETAILED FEEDBACK:
+- Correct points
+- Missing / incorrect points
+- Suggestions for improvement
+"""
+
 
     try:
-        response = model.generate_content([prompt, image])
+        response = model.generate_content([prompt, *question_images, *model_images, image])
+
         if response and hasattr(response, 'text'):
             return response.text # Return the full feedback
         return "Evaluation not available."
     except Exception as e:
         print(f"Error evaluating image: {e}")
         return "Error evaluating image"
+
+def evaluate_entire_paper(student_images, question_images, model_images):
+    model = genai.GenerativeModel(model_name="gemini-2.5-flash")
+
+    prompt = """
+You are an AI examiner.
+
+The QUESTION PAPER contains:
+- Questions
+- Marks per question (explicitly mentioned)
+
+The MODEL ANSWER contains:
+- Ideal answers per question
+
+The STUDENT ANSWER contains:
+- Answers written across pages (may not match question order)
+
+TASK:
+1. Extract questions and their marks from the question paper.
+2. Match each student answer to the correct question.
+3. Compare ONLY with the model answer.
+4. Award marks PER QUESTION (strictly follow question paper marks).
+5. Give total score.
+
+OUTPUT FORMAT (STRICT):
+Q1 (2 marks):
+- Awarded: X/2
+- Feedback: ...
+
+Q2 (5 marks):
+- Awarded: X/5
+- Feedback: ...
+
+FINAL SCORE: Y / TOTAL
+"""
+
+    response = model.generate_content(
+        [prompt, *question_images, *model_images, *student_images]
+    )
+
+    return response.text if hasattr(response, "text") else "Evaluation failed"
+
 
 def save_to_file(name, class_section, roll_no, score, feedback):
     # MODIFIED: Add "Feedback" column and save feedback data

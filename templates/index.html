@@ -30,11 +30,21 @@
             <label for="roll_no">Roll No:</label>
             <input type="text" id="roll_no" name="roll_no" required>
             
-            <label for="user_score">Desired Score:</label>
+            <label for="user_score">Total Marks</label>
             <input type="text" id="user_score" name="user_score" required>
+
+            <label for="question_pdf">Upload Question Paper PDF:</label>
+            <input type="file" id="question_pdf" name="question_pdf" accept=".pdf" required>
+
+            <label for="model_pdf">Upload Model Answer PDF:</label>
+            <input type="file" id="model_pdf" name="model_pdf" accept=".pdf" required>
             
-            <label for="pdf_file">Upload PDF:</label>
+            <label for="pdf_file">Upload Student Answer PDF:</label>
             <input type="file" id="pdf_file" name="pdf_file" accept="application/pdf" required>
+
+            
+
+
             
             <button type="submit" >Evaluate</button>
         </form>

@@ -13,6 +13,7 @@ from flask_session import Session
 from pdf2image import convert_from_bytes
 import google.generativeai as genai
 from PIL import Image
+from fpdf import FPDF
 
 # Load environment variables
 load_dotenv()
@@ -218,7 +219,7 @@ def dashboard():
         except Exception as e:
             flash(f"Error: {str(e)}")
 
-        return redirect(url_for("dashboard"))
+        return render_template("index.html", name="Guest", last_roll_no=roll_no)
 
     # MODIFIED: Hardcode a name since no user is logged in
     return render_template("index.html", name="Guest")
@@ -234,6 +235,38 @@ def logout():
     logout_user()
     flash("✅ Logged out successfully!", "success")
     return redirect(url_for("register_login"))
+
+@app.route("/download_feedback/<roll_no>")
+@login_required
+def download_feedback(roll_no):
+    # Read the CSV and find the student by roll number
+    if not os.path.exists(REPORT_FILE):
+        flash("No feedback available yet.", "danger")
+        return redirect(url_for("dashboard"))
+    
+    df = pd.read_csv(REPORT_FILE)
+    student = df[df["Roll No"].astype(str) == str(roll_no)]
+    
+    if student.empty:
+        flash("Student feedback not found.", "danger")
+        return redirect(url_for("dashboard"))
+    
+    student = student.iloc[0]
+    pdf_buffer = generate_feedback_pdf(
+        student["Name"],
+        student["Class & Section"],
+        student["Roll No"],
+        student["Score"],
+        student["Feedback"].replace(" | ", "\n")  # Convert back to line breaks
+    )
+    
+    return send_file(
+        pdf_buffer,
+        as_attachment=True,
+        download_name=f"Feedback_{student['Roll No']}.pdf",
+        mimetype="application/pdf"
+    )
+
 
 # PDF and AI Processing Functions
 def convert_pdf_to_images(pdf_path):
@@ -348,6 +381,31 @@ def save_to_file(name, class_section, roll_no, score, feedback):
     }])
     df = pd.concat([df, new_data], ignore_index=True)
     df.to_csv(REPORT_FILE, index=False)
+
+
+
+def generate_feedback_pdf(name, class_section, roll_no, score, feedback):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Arial", "B", 16)
+    pdf.cell(0, 10, "Student Feedback Report", ln=True, align="C")
+    
+    pdf.set_font("Arial", "", 12)
+    pdf.ln(10)
+    pdf.cell(0, 10, f"Name: {name}", ln=True)
+    pdf.cell(0, 10, f"Class & Section: {class_section}", ln=True)
+    pdf.cell(0, 10, f"Roll No: {roll_no}", ln=True)
+    pdf.cell(0, 10, f"Score: {score}", ln=True)
+    
+    pdf.ln(10)
+    pdf.multi_cell(0, 8, f"Feedback:\n{feedback}")
+    
+    # Save PDF to memory buffer
+    pdf_bytes = pdf.output(dest='S').encode('latin1')  # <-- fix
+    pdf_buffer = io.BytesIO(pdf_bytes)
+    pdf_buffer.seek(0)
+    return pdf_buffer
+
 
 if __name__ == "__main__":
     # You might need to run init_db() once if you start with a fresh database

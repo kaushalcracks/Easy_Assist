@@ -1,222 +1,385 @@
-/* ===== Global Styles ===== */
-body {
-    font-family: 'Poppins', 'Roboto', sans-serif;
-    background: linear-gradient(135deg, rgba(245, 248, 255, 0.7), rgba(225, 235, 255, 0.6)),
-            url('bg_image.jpg') no-repeat center center fixed;
+/* =========================================
+   THEME: PEARLESCENT MORNING (LUXURY LIGHT)
+   ========================================= */
 
-    background-size: cover;
-    margin: 0;
-    padding: 0;
-    color: #222222;
-    overflow-x: hidden;
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+:root {
+    /* Palette: Soft, Dreamy, Prism colors */
+    --bg-base: #fdfbf7; /* Creamy White */
+    --glass-white: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(255, 255, 255, 0.9);
+    
+    /* Text Colors */
+    --text-header: #2c3e50; /* Deep Slate Blue */
+    --text-body: #5d6d7e;   /* Soft Grey-Blue */
+    --accent-gold: #d4ac0d; /* Subtle Gold Accent */
+    --accent-pink: #f5b7b1;
+    
+    /* Shadows */
+    --shadow-soft: 0 20px 40px rgba(180, 190, 210, 0.15);
+    --shadow-dream: 0 30px 60px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.5);
 }
 
-/* Soft overlay glow */
-body::after {
+* {
+    box-sizing: border-box;
+}
+
+/* ===== Living Background ===== */
+body {
+    font-family: 'Lato', sans-serif;
+    margin: 0;
+    padding: 0;
+    color: var(--text-body);
+    overflow-x: hidden;
+    min-height: 100vh;
+    
+    /* The "Prism" Gradient Animation */
+    background: linear-gradient(
+        -45deg, 
+        #ee7752, 
+        #e73c7e, 
+        #23a6d5, 
+        #23d5ab, 
+        #fff5e6
+    );
+    background-size: 400% 400%;
+    animation: prismShift 20s ease infinite;
+    
+    /* Soft overlay to wash it out and make it pastel */
+    position: relative;
+}
+
+/* A white overlay to ensure the background isn't too loud */
+body::before {
     content: '';
     position: fixed;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: radial-gradient(circle at top, rgba(255,255,255,0.4), transparent 70%);
-    pointer-events: none;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(255, 255, 255, 0.85); /* 85% White wash */
+    backdrop-filter: blur(80px); /* Massive blur for softness */
     z-index: -1;
 }
 
-/* ===== Navigation Bar ===== */
-.nav-bar {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.8);
-    backdrop-filter: blur(15px);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 30px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-    z-index: 1000;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+@keyframes prismShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
-/* ===== Navigation Links ===== */
+/* ===== Navigation: Floating Glass Dock ===== */
+.nav-bar {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    
+    width: auto;
+    padding: 8px 12px;
+    
+    /* Frosted Porcelain Look */
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 50px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    border: 1px solid rgba(255, 255, 255, 1);
+    
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    z-index: 1000;
+}
+
 .nav-bar ul {
     list-style: none;
     display: flex;
-    gap: 25px;
     margin: 0;
     padding: 0;
+    gap: 5px;
 }
 
 .nav-bar ul li a {
     text-decoration: none;
-    color: #222;
-    font-size: 1rem;
+    color: var(--text-body);
+    font-family: 'Playfair Display', serif; /* Elegant font for nav */
+    font-style: italic;
+    font-size: 1.1rem;
     font-weight: 500;
-    letter-spacing: 0.5px;
-    padding: 10px 18px;
-    border-radius: 8px;
-    transition: all 0.3s ease;
-    position: relative;
+    padding: 12px 30px;
+    border-radius: 40px;
+    display: block;
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Hover & Active link animations */
+/* Hover & Active: Soft Gold/Pink Glow */
 .nav-bar ul li a:hover,
 .nav-bar ul li a.active {
-    background: linear-gradient(135deg, #6ea8ff, #7fc8ff);
-    box-shadow: 0 4px 12px rgba(126, 180, 255, 0.4);
-    color: white;
+    background: white;
+    color: var(--text-header);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
     transform: translateY(-2px);
 }
 
-/* ===== Tab Content ===== */
+/* ===== Layout Containers ===== */
+.container {
+    width: 90%;
+    max-width: 80vw;
+    margin: 70px auto 70px;
+    padding: 10px 10px; /* Luxurious spacing */
+    
+    /* Porcelain Card Effect */
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 40px; /* Super soft corners */
+    backdrop-filter: blur(30px);
+    border: 1px solid white;
+    box-shadow: var(--shadow-dream);
+    
+    text-align: center;
+    transition: transform 0.4s ease;
+}
+
+.container:hover {
+    transform: translateY(-5px);
+}
+
+/* ===== Typography: Large, Clear, Beautiful ===== */
+h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; /* Massive, Editorial Heading */
+    font-weight: 700;
+    font-style: italic;
+    color: var(--text-header);
+    margin-bottom: 30px;
+    line-height: 1;
+    letter-spacing: -1px;
+    
+    /* Optional: Subtle gradient text */
+    background: -webkit-linear-gradient(45deg, #2c3e50, #8e44ad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* THE MIDDLE TEXT FIX - Large & Legible */
+p {
+    font-size: 1.25rem; /* 25% larger than standard */
+    line-height: 1.9;   /* Airy line height */
+    color: var(--text-body);
+    font-weight: 400;
+    max-width: 90%;
+    margin: 10px auto 40px auto;
+}
+
+/* ===== About Section Override ===== */
+#about {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.8); /* Slightly more opaque */
+    padding: 40px;
+    border-radius: 40px;
+    box-shadow: var(--shadow-dream);
+    max-width: 82vw;
+    max-height: 88vh;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#about h1 {
+    text-align: left;
+    font-size: 3.5rem;
+}
+
+#about p {
+    text-align: left;
+    max-width: 100%;
+    font-size: 1.3rem; /* Very comfortable reading size */
+}
+
+/* ===== Form Styles: Soft & Pill-Like ===== */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 75vw;
+    margin: 0 auto;
+}
+
+label {
+    font-size: 0.95rem;
+    color: var(--text-header);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    text-align: left;
+    margin-left: 20px;
+    margin-bottom: -15px; /* Pull closer to input */
+    z-index: 1;
+}
+
+input {
+    background: white;
+    border: 2px solid transparent;
+    padding: 10px 10px;
+    font-size: 1.1rem;
+    color: var(--text-header);
+    border-radius: 50px; /* Full Pill Shape */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    transition: 0.3s ease;
+    font-family: 'Lato', sans-serif;
+}
+
+input:focus {
+    outline: none;
+    box-shadow: 0 10px 25px rgba(231, 60, 126, 0.1);
+    transform: scale(1.02);
+    border-color: #fce4ec;
+}
+
+/* ===== Buttons: Soft Gradient ===== */
+button {
+    margin-top: 20px;
+    padding: 22px 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    
+    /* Beautiful Sunset Gradient */
+    background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+    background-size: 200% auto;
+    transition: 0.5s;
+    box-shadow: 0 10px 20px rgba(166, 193, 238, 0.4);
+}
+
+button:hover {
+    background-position: right center; /* Moves the gradient */
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(166, 193, 238, 0.6);
+}
+
+/* ===== Functional Tabs ===== */
 .tab-content {
     display: none;
-    color: #1b2a63;
-    animation: fadeIn 0.8s ease-in-out;
+    /* Soft Fade In */
+    animation: softFade 0.8s ease-out;
 }
 
 .tab-content.active {
     display: block;
 }
 
-/* ===== Container / Content Section ===== */
-.container {
-    width: 90%;
-    max-width: 700px;
-    margin: 100px auto 50px;
-    padding: 35px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    border-radius: 16px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-    backdrop-filter: blur(10px);
-    text-align: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+@keyframes softFade {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-.container:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-}
-
-/* ===== Headings ===== */
-h1 {
-    text-align: center;
-    font-size: 2.6rem;
-    color: #1b2a63;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    margin-bottom: 10px;
-}
-
-p {
-    font-size: 1.1rem;
-    line-height: 1.6;
-    color: #333;
-}
-
-/* ===== About Section ===== */
-#about {
-    width: 85%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 30px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 15px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    text-align: justify;
-}
-
-#about p {
-    font-size: 1.1rem;
-    color: #333;
-}
-
-/* ===== Form ===== */
-form {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-
-label {
-    font-size: 1rem;
-    color: #222;
-}
-
-input, button {
-    padding: 12px 15px;
-    font-size: 1rem;
-    border: 1px solid rgba(0, 0, 0, 0.15);
-    border-radius: 10px;
-    transition: all 0.3s ease;
-    background: rgba(255, 255, 255, 0.9);
-    color: #222;
-}
-
-input:focus {
-    border-color: #6ea8ff;
-    box-shadow: 0 0 8px rgba(126, 180, 255, 0.5);
-    outline: none;
-    background: rgba(255, 255, 255, 1);
-}
-
-/* ===== Button ===== */
-button {
-    background: linear-gradient(135deg, #4facfe, #00f2fe);
-    border: none;
-    cursor: pointer;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: white;
-    transition: all 0.3s ease;
-}
-
-button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 200, 255, 0.4);
-}
-
-/* ===== Flash Messages ===== */
-.flashes {
-    list-style: none;
-    padding-left: 0;
-    color: #e63946;
-    font-size: 1.2rem;
-    animation: fadeIn 1s ease-in-out;
-}
-
-/* ===== Overlay Effect ===== */
-.overlay {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: rgba(255, 255, 255, 0.4);
-    z-index: -1;
-}
-
-/* ===== Responsive ===== */
+/* ===== Mobile Responsiveness ===== */
 @media screen and (max-width: 768px) {
     .nav-bar {
-        flex-direction: column;
-        padding: 12px;
+        top: 10px;
+        width: 90%;
+        padding: 5px;
     }
-
-    .nav-bar ul {
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
+    
+    .nav-bar ul li a {
+        padding: 10px 15px;
+        font-size: 0.95rem;
     }
-
-    .container {
-        margin-top: 120px;
-        width: 95%;
+    
+    .container, #about {
+        width: 90%;
+        margin-top: 100px;
+        padding: 40px 25px;
+    }
+    
+    h1 {
+        font-size: 2.5rem;
+    }
+    
+    p {
+        font-size: 1.1rem;
     }
 }
 
-/* ===== Animations ===== */
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+/* --- CONTACT SECTION LAYOUT --- */
+#contact {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* Horizontal Grid for Contact Cards */
+.contact-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 Equal columns */
+    gap: 25px;
+    width: 100%;
+    margin-top: 30px;
+}
+
+/* Individual Contact Card Styling */
+.contact-card {
+    background: rgba(255, 255, 255, 0.6);
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.contact-card:hover {
+    transform: translateY(-5px);
+    background: #ffffff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+/* Typography inside Contact Cards */
+.contact-card h4 {
+    margin-top: 0;
+    color: var(--deep-purple);
+    font-size: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+}
+
+.highlight-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 5px;
+}
+
+.team-list, .email-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.team-list li, .email-list p {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.contact-link {
+    font-size: 20px;
+    color: var(--accent-primary);
+    font-weight: 600;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 900px) {
+    .contact-dashboard-grid {
+        grid-template-columns: 1fr; /* Stack vertically on small screens */
+    }
+}
+
+#contact.active {
+    display: flex; 
 }

@@ -35,6 +35,7 @@ Session(app)
 
 UPLOAD_FOLDER = 'static/uploads'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 REPORT_FILE = "student_scores.csv"
 
 # Ensure the CSV file is properly initialized
@@ -63,10 +64,12 @@ def get_db_connection():
 
 # User Model
 class User(UserMixin):
-    def __init__(self, id, name, email):
+    def __init__(self, id, name, email, role):
         self.id = id
         self.name = name
         self.email = email
+        self.role = role
+
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -79,11 +82,11 @@ def load_user(user_id):
         try:
             user_id_int = int(user_id)
             cursor = conn.cursor()
-            cursor.execute("SELECT id, name, email FROM users WHERE id = %s", (user_id_int,))
+            cursor.execute("SELECT id, name, email, role FROM users WHERE id = %s", (user_id_int,))
             user = cursor.fetchone()
             conn.close()
             if user:
-                return User(id=user[0], name=user[1], email=user[2])
+                return User(id=user[0], name=user[1], email=user[2], role=user[3])
         except (ValueError, TypeError):
             conn.close()
             return None
@@ -95,13 +98,15 @@ def init_db():
     if conn:
         cursor = conn.cursor()
         cursor.execute('''
-            CREATE TABLE IF NOT EXISTS users (
-                id SERIAL PRIMARY KEY,
-                name VARCHAR(100) NOT NULL,
-                email VARCHAR(100) UNIQUE NOT NULL,
-                password VARCHAR(255) NOT NULL
-            )
-        ''')
+    CREATE TABLE IF NOT EXISTS users (
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(100) NOT NULL,
+        email VARCHAR(100) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        role VARCHAR(20) NOT NULL
+    )
+''')
+
         conn.commit()
         cursor.close()
         conn.close()
@@ -110,6 +115,101 @@ def init_db():
 def home():
     # MODIFIED: Redirect directly to the dashboard
     return redirect(url_for("dashboard"))
+
+@app.route("/add_roll_no_column")
+def add_roll_no_column():
+    conn = get_db_connection()
+    if not conn:
+        return "Database connection failed."
+
+    cursor = conn.cursor()
+
+    # Add roll_no column only if it doesn't exist
+    cursor.execute("""
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 
+                FROM information_schema.columns 
+                WHERE table_name='users' AND column_name='roll_no'
+            ) THEN
+                ALTER TABLE users ADD COLUMN roll_no VARCHAR(20) UNIQUE;
+            END IF;
+        END$$;
+    """)
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return "✅ roll_no column added (if not already present)."
+
+@app.route("/create_tables")
+def create_tables():
+    conn = get_db_connection()
+    if not conn:
+        return "Database connection failed."
+
+    cursor = conn.cursor()
+
+    # USERS TABLE
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(100) NOT NULL,
+            email VARCHAR(100) UNIQUE NOT NULL,
+            password VARCHAR(255) NOT NULL,
+            role VARCHAR(20) NOT NULL
+        );
+    """)
+
+    # EVALUATIONS TABLE
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS evaluations (
+            id SERIAL PRIMARY KEY,
+            student_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+            class_section VARCHAR(100),
+            roll_no VARCHAR(20),
+            score VARCHAR(20),
+            feedback TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    """)
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+
+    return "✅ Tables created successfully."
+
+
+@app.route("/print_users")
+def print_users():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM users;")
+    rows = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    output = "<h2>Users Table</h2><pre>"
+    for row in rows:
+        output += str(row) + "\n"
+    output += "</pre>"
+
+    return output
+
+@app.route("/print_evaluations")
+def print_evaluations():
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM evaluations;")
+    rows = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return "<pre>" + "\n".join(str(r) for r in rows) + "</pre>"
+
 
 @app.route("/register", methods=["GET", "POST"])
 def register_login():
@@ -120,14 +220,25 @@ def register_login():
             name = request.form["name"]
             email = request.form["email"]
             password = request.form["password"]
+            role = request.form["role"]
+            roll_no = None
+            if role == "student":
+               roll_no = request.form.get("roll_no")
+               if not roll_no:
+                  flash("Roll number is required for students!", "danger")
+                  return redirect(url_for("register_login"))
+
+
             hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
 
             conn = get_db_connection()
             if conn:
                 cursor = conn.cursor()
                 try:
-                    cursor.execute("INSERT INTO users (name, email, password) VALUES (%s, %s, %s)", 
-                                   (name, email, hashed_password))
+                    cursor.execute(
+                        "INSERT INTO users (name, email, password, role, roll_no) VALUES (%s, %s, %s, %s, %s)",
+                        (name, email, hashed_password, role, roll_no)
+                    )
                     conn.commit()
                     flash("✅ Registration successful! You can now log in.", "success")
                 except Exception as e:
@@ -144,85 +255,140 @@ def register_login():
             conn = get_db_connection()
             if conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT id, name, email, password FROM users WHERE email = %s", (email,))
+                cursor.execute(
+                    "SELECT id, name, email, password, role FROM users WHERE email = %s",
+                    (email,)
+                )
                 user = cursor.fetchone()
                 cursor.close()
                 conn.close()
 
                 if user and check_password_hash(user[3], password):
-                    user_obj = User(id=user[0], name=user[1], email=user[2])
+                    user_obj = User(
+                        id=user[0],
+                        name=user[1],
+                        email=user[2],
+                        role=user[4]
+                    )
                     login_user(user_obj)
                     flash("✅ Login successful!", "success")
-                    return redirect(url_for("dashboard"))
+                    return redirect(url_for("student_dashboard"))
                 else:
                     flash("❌ Invalid email or password!", "danger")
 
     return render_template("register.html")
 
-@app.route("/dashboard", methods=["GET", "POST"])
-# MODIFIED: Removed @login_required decorator
-def dashboard():
-    if request.method == "POST":
-        name = request.form["name"]
-        class_section = request.form["class_section"]
-        roll_no = request.form["roll_no"]
-        user_score = request.form["user_score"]
-        pdf_file = request.files["pdf_file"]
-        question_pdf = request.files["question_pdf"]
-        model_pdf = request.files["model_pdf"]
 
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+
+    if current_user.role == "teacher":
+        return redirect(url_for("teacher_dashboard"))
+
+    elif current_user.role == "student":
+        return redirect(url_for("student_dashboard"))
+
+    else:
+        flash("Invalid role assigned.")
+        return redirect(url_for("logout"))
+
+
+@app.route("/teacher/dashboard", methods=["GET", "POST"])
+@login_required
+def teacher_dashboard():
+
+    if current_user.role != "teacher":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    if request.method == "POST":
+        # Get form data
+        name = request.form.get("name")
+        class_section = request.form.get("class_section")
+        roll_no = request.form.get("roll_no")
+        user_score = request.form.get("user_score")
+        pdf_file = request.files.get("pdf_file")
+        question_pdf = request.files.get("question_pdf")
+        model_pdf = request.files.get("model_pdf")
+
+        # Validate
         if not (name and class_section and roll_no and user_score and pdf_file and question_pdf and model_pdf):
             flash("All fields are required!")
-            return redirect(url_for("dashboard"))
+            return redirect(url_for("teacher_dashboard"))
 
+        # Save uploaded files
         filename = pdf_file.filename
         save_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
         pdf_file.save(save_path)
 
         question_path = os.path.join(app.config["UPLOAD_FOLDER"], "question_" + question_pdf.filename)
         model_path = os.path.join(app.config["UPLOAD_FOLDER"], "model_" + model_pdf.filename)
-
         question_pdf.save(question_path)
         model_pdf.save(model_path)
 
-
         try:
-            # images = convert_pdf_to_images(save_path)
-            # question_images = convert_pdf_to_images(question_path)[:2]
-            # model_images = convert_pdf_to_images(model_path)[:3]
-
-            
-            # MODIFIED: Capture full feedback
-            # full_feedback_list = []
-            # for image in images:
-            #     feedback = evaluate_image(image, user_score, question_images, model_images)
-            #     full_feedback_list.append(feedback)
-
-            # final_feedback_text = "\n\n---\n\n".join(full_feedback_list)
-
+            # Convert PDFs to images
             student_images = convert_pdf_to_images(save_path)
             question_images = convert_pdf_to_images(question_path)
             model_images = convert_pdf_to_images(model_path)
 
-            final_feedback_text = evaluate_entire_paper(student_images,question_images,model_images)
+            # Evaluate the entire paper using AI
+            final_feedback_text = evaluate_entire_paper(student_images, question_images, model_images)
 
-            
-            # MODIFIED: Extract score for flash message, save full feedback
-            # score_match = re.search(r"SCORE:\s*(\d+\.?\d*\s*/\s*\d+\.?\d*)", final_feedback_text, re.IGNORECASE)
-            score_match = re.search(r"FINAL SCORE:\s*(\d+)\s*/\s*(\d+)",final_feedback_text,re.IGNORECASE)
-
+            # Extract score for flash message
+            score_match = re.search(r"FINAL SCORE:\s*(\d+)\s*/\s*(\d+)", final_feedback_text, re.IGNORECASE)
             display_score = score_match.group(1).strip() if score_match else "Not found"
-            
-            save_to_file(name, class_section, roll_no, display_score, final_feedback_text)
-            
-            flash(f"Evaluation Complete! Final Score: {display_score}")
+
+            # Find student ID by roll_no
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            cursor.execute("SELECT id FROM users WHERE roll_no = %s AND role='student'", (roll_no,))
+            student = cursor.fetchone()
+            cursor.close()
+            conn.close()
+
+            if student:
+                student_id = student[0]
+                save_evaluation_to_db(student_id, class_section, roll_no, display_score, final_feedback_text)
+                save_to_file(name, class_section, roll_no, display_score, final_feedback_text)
+                flash(f"✅ Evaluation Complete! Final Score: {display_score}")
+            else:
+                flash("❌ Student with this Roll No not found!", "danger")
+
         except Exception as e:
-            flash(f"Error: {str(e)}")
+            flash(f"❌ Error during evaluation: {str(e)}")
 
-        return render_template("index.html", name="Guest", last_roll_no=roll_no)
+        return render_template("index.html", name=current_user.name, last_roll_no=roll_no)
 
-    # MODIFIED: Hardcode a name since no user is logged in
-    return render_template("index.html", name="Guest")
+    # GET request
+    return render_template("index.html", name=current_user.name)
+
+
+
+@app.route("/student/dashboard", methods=["GET", "POST"])
+@login_required
+def student_dashboard():
+    if current_user.role != "student":
+        flash("Access denied.")
+        return redirect(url_for("dashboard"))
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT roll_no, score, feedback, created_at
+        FROM evaluations
+        WHERE student_id = %s
+        ORDER BY created_at DESC
+    """, (current_user.id,))
+    evaluations = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    return render_template("student_dashboard.html", evaluations=evaluations, name=current_user.name)
+
+
 
 @app.route("/report")
 @login_required
@@ -251,7 +417,7 @@ def download_feedback(roll_no):
         flash("Student feedback not found.", "danger")
         return redirect(url_for("dashboard"))
     
-    student = student.iloc[0]
+    student = student.iloc[-1]
     pdf_buffer = generate_feedback_pdf(
         student["Name"],
         student["Class & Section"],
@@ -381,6 +547,21 @@ def save_to_file(name, class_section, roll_no, score, feedback):
     }])
     df = pd.concat([df, new_data], ignore_index=True)
     df.to_csv(REPORT_FILE, index=False)
+
+def save_evaluation_to_db(student_id, class_section, roll_no, score, feedback):
+    conn = get_db_connection()
+    if not conn:
+        return "DB connection failed"
+
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO evaluations (student_id, class_section, roll_no, score, feedback)
+        VALUES (%s, %s, %s, %s, %s)
+    """, (student_id, class_section, roll_no, score, feedback))
+    conn.commit()
+    cursor.close()
+    conn.close()
+
 
 
 

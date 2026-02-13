@@ -20,40 +20,70 @@
 </head>
 <body>
     <div class="container right-panel-active">
-    <!-- Registration Form -->
-    <div class="container__form container--signup">
-    <form id="register-form" method="POST" action="{{ url_for('register_login') }}">
-        <h2 id = "title-form">Sign Up</h2>
-        <input type="hidden" name="action" value="register">
-        <input type="text" name="name" placeholder="Name" class = "input" required ><br>
-        <input type="email" name="email" placeholder="Email" class = "input" required><br>
-        <input type="password" name="password" placeholder="Password" class = "input" required><br>
-        <button type="submit" class="btn">Sign Up</button>
-    </form>
-    </div>
 
-    <!-- Login Form -->
-    <div class="container__form container--signin">
-    <form id="login-form" method="POST" action="{{ url_for('register_login') }}" >
-        <h2 id = "title-form">Sign In</h2>
-        <input type="hidden" name="action" value="login">
-        <input type="email" name="email" placeholder="Email" class = "input" required><br>
-        <input type="password" name="password" placeholder="Password" class = "input" required><br>
-        <button type="submit" class="btn">Sign In</button>
-    </form>
-    </div>
-    <!-- Overlay -->
-    <div class="container__overlay">
-        <div class="overlay">
-            <div class="overlay__panel overlay--left">
-                <button class="btn" id="signIn">Sign In</button>
-            </div>
-            <div class="overlay__panel overlay--right">
-                <button class="btn" id="signUp">Sign Up</button>
+        <!-- Registration Form -->
+        <div class="container__form container--signup">
+            <form id="register-form" method="POST" action="{{ url_for('register_login') }}">
+                <h2 id="title-form">Sign Up</h2>
+                <input type="hidden" name="action" value="register">
+
+                <input type="text" name="name" placeholder="Name" class="input" required><br>
+                <input type="email" name="email" placeholder="Email" class="input" required><br>
+                <input type="password" name="password" placeholder="Password" class="input" required><br>
+
+                <select name="role" id="role-select" required>
+                    <option value="" disabled selected>Select Role</option>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select><br>
+
+                <div id="roll-no-container" style="display:none;">
+                    <input type="text" name="roll_no" placeholder="Roll Number" class="input">
+                </div>
+
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+        </div>
+
+        <!-- Script to toggle Roll Number field -->
+        <script>
+            const roleSelect = document.getElementById("role-select");
+            const rollNoContainer = document.getElementById("roll-no-container");
+
+            roleSelect.addEventListener("change", () => {
+                if (roleSelect.value === "student") {
+                    rollNoContainer.style.display = "block";              // Show roll number field
+                    rollNoContainer.querySelector("input").required = true; // Make it required
+                } else {
+                    rollNoContainer.style.display = "none";               // Hide for teacher
+                    rollNoContainer.querySelector("input").required = false; // Not required
+                }
+            });
+        </script>
+
+        <!-- Login Form -->
+        <div class="container__form container--signin">
+            <form id="login-form" method="POST" action="{{ url_for('register_login') }}">
+                <h2 id="title-form">Sign In</h2>
+                <input type="hidden" name="action" value="login">
+                <input type="email" name="email" placeholder="Email" class="input" required><br>
+                <input type="password" name="password" placeholder="Password" class="input" required><br>
+                <button type="submit" class="btn">Sign In</button>
+            </form>
+        </div>
+
+        <!-- Overlay -->
+        <div class="container__overlay">
+            <div class="overlay">
+                <div class="overlay__panel overlay--left">
+                    <button class="btn" id="signIn" onclick="toggleForm('login')">Sign In</button>
+                </div>
+                <div class="overlay__panel overlay--right">
+                    <button class="btn" id="signUp" onclick="toggleForm('register')">Sign Up</button>
+                </div>
             </div>
         </div>
-    </div>
-</div>
 
+    </div>
 </body>
 </html>

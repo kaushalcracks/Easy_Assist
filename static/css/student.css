@@ -1,0 +1,386 @@
+/* =========================================
+   Elite Student Portal - Next Level Aesthetic
+   ========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    /* Richer, higher-contrast colors for readability */
+    --bg-base: #f8fafc;
+    --bg-surface: #ffffff;
+    --text-primary: #0f172a; /* Near black - perfect for headings */
+    --text-secondary: #334155; /* Deep slate - perfect for reading */
+    --text-tertiary: #64748b;
+    
+    /* Subtler structural elements */
+    --border-color: rgba(15, 23, 42, 0.08);
+    --border-light: rgba(255, 255, 255, 0.8);
+    
+    /* Sophisticated Accents */
+    --accent-color: #2563eb; /* A tasteful, energetic royal blue */
+    --accent-glow: rgba(37, 99, 235, 0.15);
+    
+    /* Premium diffuse shadows */
+    --shadow-soft: 0 12px 32px -4px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.02);
+    --shadow-hover: 0 20px 40px -4px rgba(15, 23, 42, 0.08), 0 8px 16px -4px rgba(15, 23, 42, 0.04);
+    
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-base);
+    /* Subtle, premium mesh gradient background */
+    background-image: 
+        radial-gradient(at 0% 0%, hsla(216, 100%, 98%, 1) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, hsla(216, 100%, 96%, 1) 0px, transparent 50%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* --- Layout --- */
+.app-frame {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* --- Sidebar --- */
+.side-nav {
+    width: 280px;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--border-color);
+    padding: 48px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 10;
+}
+
+.dot-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-color) 0%, #1e40af 100%);
+    box-shadow: 0 8px 16px var(--accent-glow);
+    position: relative;
+    transform: rotate(45deg);
+}
+
+.dot-logo::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    background: var(--bg-surface);
+    border-radius: 4px;
+}
+
+.nav-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-links span {
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    color: var(--text-tertiary);
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-links span:hover {
+    color: var(--text-primary);
+    background-color: rgba(15, 23, 42, 0.03);
+    transform: translateX(4px);
+}
+
+.nav-links span.active {
+    color: var(--accent-color);
+    background-color: var(--accent-glow);
+}
+
+/* --- Main Content --- */
+.main-stage {
+    flex: 1;
+    padding: 72px 80px;
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* --- Hero Section --- */
+.hero-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 64px;
+}
+
+.hero-left h1 {
+    font-size: 4.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+    /* Subtle gradient text for "Insights" feel */
+    background: linear-gradient(to right, var(--text-primary), #475569);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-left p {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+.hero-left strong {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.status-pill {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-light);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    box-shadow: var(--shadow-soft);
+    letter-spacing: 0.02em;
+}
+
+/* --- Report Grid & Cards --- */
+.report-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.report-card {
+    display: flex;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+/* A subtle premium accent line at the top of the card */
+.report-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent-color), #60a5fa);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.report-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(37, 99, 235, 0.2);
+}
+
+.report-card:hover::before {
+    opacity: 1;
+}
+
+/* Sidebar of the Card */
+.meta-sidebar {
+    width: 32%;
+    background-color: #f8fafc; /* Very light slate */
+    border-right: 1px solid var(--border-color);
+    padding: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.score-display .label {
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-tertiary);
+    display: block;
+    margin-bottom: 12px;
+}
+
+.big-score {
+    font-size: 5rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: var(--text-primary);
+}
+
+.big-score span {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--text-tertiary);
+}
+
+.meta-details {
+    margin-top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.meta-details .item label {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-tertiary);
+    display: block;
+    margin-bottom: 6px;
+}
+
+.meta-details .item p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Feedback Section - HIGH READABILITY FOCUS */
+.feedback-focus {
+    width: 68%;
+    padding: 48px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.read-mode-header {
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.content-body {
+    /* Highly optimized reading text */
+    font-size: 1.15rem; 
+    line-height: 1.8; 
+    font-weight: 500;
+    color: var(--text-secondary);
+    max-width: 60ch; /* Prevents eye fatigue from lines being too wide */
+}
+
+/* --- Empty State --- */
+.empty-void {
+    text-align: center;
+    padding: 100px 40px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-lg);
+    color: var(--text-tertiary);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 1024px) {
+    .main-stage {
+        padding: 48px 40px;
+    }
+    .hero-left h1 {
+        font-size: 3.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .app-frame {
+        flex-direction: column;
+    }
+    
+    .side-nav {
+        width: 100%;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 24px;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .nav-links {
+        flex-direction: row;
+    }
+    
+    .nav-links span:hover {
+        transform: translateY(-2px);
+    }
+
+    .main-stage {
+        padding: 32px 24px;
+    }
+    
+    .hero-section {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 24px;
+    }
+
+    .report-card {
+        flex-direction: column;
+    }
+
+    .meta-sidebar, .feedback-focus {
+        width: 100%;
+        border-right: none;
+    }
+
+    .meta-sidebar {
+        border-bottom: 1px solid var(--border-color);
+        padding: 32px;
+    }
+    
+    .meta-details {
+        flex-direction: row;
+        justify-content: space-between;
+        margin-top: 32px;
+    }
+    
+    .feedback-focus {
+        padding: 32px;
+    }
+}

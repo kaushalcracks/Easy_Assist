@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Student Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student.css') }}">
+</head>
+<body>
+
+    <div class="app-frame">
+        <aside class="side-nav">
+            <div class="dot-logo"></div>
+            <div class="nav-links">
+                <span class="active">Reports</span>
+                <span>Profile</span>
+            </div>
+        </aside>
+
+        <main class="main-stage">
+            <header class="hero-section">
+                <div class="hero-left">
+                    <h1>Performance <br>Insights.</h1>
+                    <p>Detailed evaluation for <strong>{{ name }}</strong></p>
+                </div>
+                <div class="hero-right">
+                    <div class="status-pill">Academic Year 2025-26</div>
+                </div>
+            </header>
+
+            <section class="report-grid">
+                {% if evaluations %}
+                    {% for eval in evaluations %}
+                    <div class="report-card">
+                        <div class="meta-sidebar">
+                            <div class="score-display">
+                                <span class="label">Total Score</span>
+                                <div class="big-score">{{ eval[1] }}<span>/70</span></div>
+                            </div>
+                            <div class="meta-details">
+                                <div class="item">
+                                    <label>Roll Number</label>
+                                    <p>#{{ eval[0] }}</p>
+                                </div>
+                                <div class="item">
+                                    <label>Date Evaluated</label>
+                                    <p>{{ eval[3] }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="feedback-focus">
+                            <div class="read-mode-header">Evaluation Summary</div>
+                            <div class="content-body">
+                                {{ eval[2] }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-void">No records found in the archive.</div>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

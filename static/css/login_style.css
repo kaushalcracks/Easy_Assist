@@ -1,21 +1,19 @@
 /* =========================================
-   THEME: ETHEREAL MINIMALIST (PREMIUM)
+   THEME: CINEMATIC LUXURY (GOLDEN HOUR)
    ========================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap');
-
 :root {
-    /* Premium Palette */
-    --primary-grad: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
-    --overlay-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    --bg-color: #f5f7fa;
-    --text-dark: #2d3436;
-    --text-muted: #8d878a;
+    /* Palette: Warm Gold, Deep Charcoal, Soft White */
+    --accent-color: #d4af37; /* Muted Gold */
+    --accent-hover: #c5a028;
+    --text-main: #2c2c2c;
+    --text-muted: #666;
     --white: #ffffff;
    
-    /* Input Styling */
-    --input-bg: #f0f4f8;
-    --shadow-soft: 0 10px 40px rgba(0, 0, 0, 0.2);
+    /* The "Diamond" Glass Effect */
+    --glass-bg: rgba(255, 255, 255, 0.65); /* Crystal clear */
+    --glass-border: rgba(255, 255, 255, 0.8);
+    --shadow-deep: 0 30px 60px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 
 * {
@@ -23,8 +21,8 @@
 }
 
 body {
-    /* Stunning Abstract Landscape Background */
-    background: url('https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2070&auto=format&fit=crop');
+    /* High-Fashion Fluid Art Background */
+    background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=2564&q=80');
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
@@ -38,68 +36,81 @@ body {
     margin: 0;
 }
 
+/* --- TYPOGRAPHY (The Beauty Factor) --- */
 h1 {
-    font-weight: 700;
-    margin: 0 0 10px 0;
-    color: var(--text-dark);
-    letter-spacing: -0.5px;
+    font-family: 'Cormorant Garamond', serif; /* The "Vogue" Font */
+    font-weight: 600;
+    font-style: italic;
+    font-size: 3.5rem; /* Large and confident */
+    margin: 0 0 5px 0;
+    color: var(--text-main);
+    letter-spacing: -1px;
+    line-height: 1;
 }
 
-/* Specific override for text on the colored overlay */
+/* Overlay text color override */
 .overlay-panel h1 {
     color: var(--white);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
 p {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 400;
-    line-height: 24px;
-    letter-spacing: 0.3px;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
     margin: 20px 0 30px;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
 }
 
 span {
-    font-size: 13px;
+    font-size: 11px;
     color: var(--text-muted);
     margin-bottom: 25px;
-    display: inline-block;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 500;
 }
 
 a {
-    color: var(--text-muted);
-    font-size: 13px;
+    color: var(--text-main);
+    font-size: 12px;
     text-decoration: none;
-    margin: 15px 0;
+    margin: 20px 0;
     transition: 0.3s;
     border-bottom: 1px solid transparent;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 0.5px;
 }
 
 a:hover {
-    color: #4facfe;
-    border-bottom-color: #4facfe;
+    color: var(--accent-color);
+    border-bottom-color: var(--accent-color);
 }
 
-/* --- THE CARD CONTAINER --- */
+/* --- THE DIAMOND CARD --- */
 .container {
-    background: rgba(255, 255, 255, 0.85); /* Highly readable semi-transparent white */
+    background: var(--glass-bg);
+    backdrop-filter: blur(40px) saturate(120%); /* Heavy blur, slight vibrance */
+    -webkit-backdrop-filter: blur(40px) saturate(120%);
+   
     border-radius: 20px;
-    box-shadow: var(--shadow-soft);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-deep);
+       
     position: relative;
     overflow: hidden;
-    width: 90vw; /* FORCED WIDTH: Uses 90% of your total screen width */
-    max-width: 1600px; /* Limits it only on ultra-wide monitors */
-    min-height: 550px; /* Reduced height to minimize scrolling */
-    backdrop-filter: blur(20px); /* Frosted Glass Effect */
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    width: 1000px; /* Slightly wider for elegance */
+    max-width: 100%;
+    min-height: 680px; /* Slightly taller */
 }
 
 .form-container {
     position: absolute;
     top: 0;
     height: 100%;
-    transition: all 0.6s ease-in-out;
+    transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); /* Luxury elastic easing */
 }
 
 .sign-in-container {
@@ -124,7 +135,7 @@ a:hover {
     transform: translateX(100%);
     opacity: 1;
     z-index: 5;
-    animation: show 0.6s;
+    animation: show 0.8s;
 }
 
 @keyframes show {
@@ -138,97 +149,98 @@ form {
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    padding: 0 10%; /* Percentage padding to scale with the new width */
+    padding: 0 60px; /* More white space */
     height: 100%;
     text-align: center;
 }
 
-/* --- CLEANEST INPUTS --- */
+/* --- MINIMALIST INPUTS --- */
 input, select {
-    background-color: var(--input-bg);
-    border: none; /* No ugly borders */
-    padding: 12px 15px; /* Tighter padding to save vertical space */
-    margin: 5px 0; /* Minimal margins to stop the need for scrolling */
+    background-color: rgba(255, 255, 255, 0.4);
+    border: 1px solid transparent;
+    border-bottom: 1px solid rgba(0,0,0,0.1); /* Underline style */
+    padding: 15px 15px;
+    margin: 8px 0;
     width: 100%;
-    border-radius: 10px; /* Soft rounding */
+    border-radius: 4px; /* Slight roundness */
     font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
-    color: var(--text-dark);
+    color: var(--text-main);
+    font-size: 13px;
+    letter-spacing: 0.5px;
     outline: none;
-    transition: all 0.3s ease;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); /* Very subtle inner shadow */
+    transition: all 0.4s ease;
 }
 
 input::placeholder {
-    color: #a4b0be;
-    font-weight: 400;
+    color: #999;
+    font-weight: 300;
 }
 
-/* Active State */
 input:focus, select:focus {
     background-color: #ffffff;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05), inset 0 0 0 2px #764ba2; /* Purple Glow */
-    transform: scale(1.01);
+    border-bottom-color: var(--accent-color);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
 }
 
-/* Dropdown specific */
+/* Dropdown styling */
 .select-wrapper {
     width: 100%;
-    position: relative;
 }
 select {
     appearance: none;
     cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a4b0be'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23666'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 15px center;
-    background-size: 1.2rem;
+    background-size: 1rem;
     color: var(--text-muted);
 }
 select:valid {
-    color: var(--text-dark);
+    color: var(--text-main);
 }
 
-/* --- BUTTONS --- */
+/* --- BUTTONS (Jewelry Style) --- */
 button {
-    border-radius: 50px;
-    border: none;
-    background: var(--overlay-grad);
+    border-radius: 5px; /* Boxier, more editorial */
+    border: 1px solid var(--text-main);
+    background: var(--text-main);
     color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 12px 50px; /* Slightly shorter button */
-    letter-spacing: 1.5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 16px 50px;
+    letter-spacing: 2px;
     text-transform: uppercase;
-    transition: transform 80ms ease-in, box-shadow 0.3s;
+    transition: all 0.3s ease;
     cursor: pointer;
-    margin-top: 15px; /* Tighter spacing */
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    margin-top: 30px;
 }
 
 button:hover {
-    box-shadow: 0 8px 25px rgba(118, 75, 162, 0.4);
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
     transform: translateY(-2px);
 }
 
 button:active {
-    transform: scale(0.95);
+    transform: scale(0.98);
 }
 
 /* --- GHOST BUTTON (Overlay) --- */
 button.ghost {
     background: transparent;
-    border: 2px solid #ffffff;
-    box-shadow: none;
+    border: 1px solid #ffffff;
+    color: #ffffff;
 }
 
 button.ghost:hover {
     background: #ffffff;
-    color: #764ba2; /* Text turns purple on hover */
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    color: var(--text-main);
+    border-color: #ffffff;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
 }
 
-/* --- OVERLAY SYSTEM --- */
+/* --- OVERLAY SYSTEM (Abstract Art) --- */
 .overlay-container {
     position: absolute;
     top: 0;
@@ -236,7 +248,7 @@ button.ghost:hover {
     width: 50%;
     height: 100%;
     overflow: hidden;
-    transition: transform 0.6s ease-in-out;
+    transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
     z-index: 100;
 }
 
@@ -245,17 +257,21 @@ button.ghost:hover {
 }
 
 .overlay {
-    background: var(--overlay-grad);
-    background-repeat: no-repeat;
+    /* Use the same image but slightly different position or filter for effect */
+    background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=2564&q=80');
     background-size: cover;
-    background-position: 0 0;
+    background-position: center;
+   
+    /* Overlay gradient to ensure text readability */
+    box-shadow: inset 0 0 0 1000px rgba(0, 0, 0, 0.2);
+   
     color: #ffffff;
     position: relative;
     left: -100%;
     height: 100%;
     width: 200%;
     transform: translateX(0);
-    transition: transform 0.6s ease-in-out;
+    transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 .container.right-panel-active .overlay {
@@ -274,7 +290,7 @@ button.ghost:hover {
     height: 100%;
     width: 50%;
     transform: translateX(0);
-    transition: transform 0.6s ease-in-out;
+    transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
 
 .overlay-left {
@@ -294,11 +310,12 @@ button.ghost:hover {
     transform: translateX(20%);
 }
 
-/* Mobile Responsive */
+/* Mobile */
 @media (max-width: 768px) {
     .container {
         min-height: 800px;
         width: 100%;
+        border-radius: 0;
     }
     .overlay-container {
         display: none;
@@ -309,3 +326,4 @@ button.ghost:hover {
         padding: 40px 20px;
     }
 }
+
